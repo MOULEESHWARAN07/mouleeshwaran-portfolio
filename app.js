@@ -77,130 +77,196 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
-    // 5. Interactive Telemetry Simulation Console Modal
-    const modalOverlay = document.getElementById('simModal');
+    // 5. About Project Details Modal Controller
+    const projectModal = document.getElementById('projectModal');
     const modalClose = document.getElementById('modalClose');
-    const modalTitle = document.getElementById('modalTitle');
-    const simConsole = document.getElementById('simConsole');
-    const demoSimBtns = document.querySelectorAll('.btn-demo-sim');
+    const modalDynamicBody = document.getElementById('modalDynamicBody');
+    const aboutProjectBtns = document.querySelectorAll('.btn-about-project, .btn-demo-sim');
 
-    let simInterval = null;
+    const projectData = {
+        clause: {
+            badgeIcon: "fa-solid fa-robot",
+            badgeText: "Full-Stack AI & RAG Pipeline",
+            title: "ClauseGuard — AI Contract Analysis Tool",
+            subtitle: "Automated legal clause extraction, risk assessment, and document comparison powered by local offline LLMs.",
+            summary: "ClauseGuard is an end-to-end AI-powered legal contract analysis platform designed to accelerate contract review and minimize legal liabilities. It ingests complex multi-page PDF agreements, parses and tokenizes clause boundaries, and leverages a Retrieval-Augmented Generation (RAG) architecture with vector embeddings to allow users to interactively query contracts. Additionally, it performs automated delta comparisons between document versions to detect liability risks, uncapped indemnity clauses, and unfavorable alterations without requiring any external cloud API.",
+            features: [
+                "<strong>Automated Clause Extraction & Risk Scoring:</strong> Automatically parses long PDF contracts and scores clauses based on liability, indemnification, and termination risks.",
+                "<strong>100% Offline & Private LLM Inference:</strong> Runs on a local Ollama server running LLaMA 3.2, ensuring confidential legal contracts never leave the user's infrastructure.",
+                "<strong>Interactive Semantic Document Q&A:</strong> Employs semantic vector retrieval to provide precise answers and citations to natural language questions.",
+                "<strong>Contract Version Delta Analysis:</strong> Pinpoints added, removed, or modified clauses across contract iterations."
+            ],
+            techStack: [
+                { category: "AI & Models", items: ["Ollama", "LLaMA 3.2 (Local Offline)", "Sentence Transformers"] },
+                { category: "Architecture & Data", items: ["RAG Architecture", "Vector Embeddings", "ChromaDB / Vector Store"] },
+                { category: "Backend & Processing", items: ["Python", "PyPDF / PDFPlumber", "NLP Pipeline", "FastAPI / Flask"] }
+            ],
+            primaryLinkText: "View Code on GitHub",
+            primaryLinkUrl: "https://github.com/MOULEESHWARAN07",
+            primaryIcon: "fa-brands fa-github"
+        },
+        accident: {
+            badgeIcon: "fa-solid fa-microchip",
+            badgeText: "IoT & Embedded Safety Systems",
+            title: "Accident Detection & Emergency Alert System",
+            subtitle: "Real-time vehicular collision detection with automated GPS-tagged SMS dispatch.",
+            summary: "This IoT-based safety system provides instantaneous detection of vehicular accidents and dispatches critical emergency telemetry without requiring passenger intervention. An MPU-6050 accelerometer and gyroscope constantly track vehicle acceleration and tilt angles on a 3-axis plane. Upon detecting impact force exceeding safety thresholds (e.g., >4.0G collision or rollover), the system queries the NEO-6M GPS module for live geographic coordinates, packages the location into a Google Maps URL, and commands the SIM800L GSM module to send an immediate SMS alert to predefined emergency contacts and rescue teams.",
+            features: [
+                "<strong>High-Precision Collision & Rollover Detection:</strong> Continuously samples 3-axis acceleration and gyroscope data to detect severe impacts within milliseconds.",
+                "<strong>Instantaneous GPS Pinpointing:</strong> Integrates the NEO-6M GPS module to lock 12+ satellites and capture precise real-time latitude & longitude.",
+                "<strong>Automated Cellular SMS Dispatch:</strong> Uses SIM800L GSM module with UART AT commands to send automated emergency SMS with live Google Maps links.",
+                "<strong>Driver SOS & False Alarm Override:</strong> Includes a manual emergency push-button and a 15-second grace countdown with buzzer to cancel alerts in minor bumps."
+            ],
+            techStack: [
+                { category: "Microcontroller", items: ["Arduino Nano", "ATmega328P"] },
+                { category: "Sensors & Modules", items: ["MPU-6050 (Accelerometer / Gyro)", "NEO-6M GPS Module", "SIM800L GSM Module", "Active Buzzer"] },
+                { category: "Communication & Protocols", items: ["Embedded C / C++", "I2C Protocol", "UART / Serial AT Commands", "Arduino IDE"] }
+            ],
+            primaryLinkText: "View Code on GitHub",
+            primaryLinkUrl: "https://github.com/MOULEESHWARAN07",
+            primaryIcon: "fa-brands fa-github"
+        },
+        coding: {
+            badgeIcon: "fa-solid fa-trophy",
+            badgeText: "DSA & Hackathon Track Record",
+            title: "DSA Mastery, LeetCode Streaks & Hackathon Wins",
+            subtitle: "150+ solved algorithm challenges and national-level hackathon achievements.",
+            summary: "A rigorous track record in Data Structures & Algorithms, competitive coding, and rapid team hackathon prototyping. Solved over 150+ DSA problems across LeetCode and GeeksforGeeks with a focus on optimal time and space complexity in Python and Java. Selected at the college level for the Smart India Hackathon (SIH 2025) and participated in the TEXPERIA 2026 national-level hackathon at SNS Institutions, demonstrating strong problem-solving, rapid prototyping, and architectural execution under tight constraints.",
+            features: [
+                "<strong>150+ DSA Problems Solved:</strong> Proven competency in Arrays, Strings, Two Pointers, Sliding Window, Searching, Sorting, Hashing, Recursion, and Binary Trees.",
+                "<strong>Smart India Hackathon (SIH 2025):</strong> Selected at the college level to represent the institution in national hackathon problem statements.",
+                "<strong>TEXPERIA 2026:</strong> Participated in national-level technical hackathon at SNS Institutions building practical tech solutions.",
+                "<strong>Clean Code & Algorithmic Optimization:</strong> Focus on writing modular, readable code targeting O(n) and O(n log n) runtime performance."
+            ],
+            techStack: [
+                { category: "Programming Languages", items: ["Python", "Java", "C++"] },
+                { category: "Core Problem Domains", items: ["Arrays & Strings", "Binary Search", "Two Pointers", "Hashing", "Sorting Algorithms", "Recursion & Trees"] },
+                { category: "Platforms & Recognition", items: ["LeetCode", "GeeksforGeeks", "Smart India Hackathon (SIH)", "TEXPERIA (SNS)"] }
+            ],
+            primaryLinkText: "Open LeetCode Profile",
+            primaryLinkUrl: "https://leetcode.com/u/MOULEESHWARAN_B/",
+            primaryIcon: "fa-solid fa-code",
+            secondaryLinkText: "View GitHub Profile",
+            secondaryLinkUrl: "https://github.com/MOULEESHWARAN07",
+            secondaryIcon: "fa-brands fa-github"
+        }
+    };
 
-    demoSimBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const projectType = btn.getAttribute('data-project');
-            openSimulation(projectType);
+    function openProjectModal(projectKey) {
+        const data = projectData[projectKey];
+        if (!data || !modalDynamicBody) return;
+
+        let techStackHTML = '';
+        data.techStack.forEach(group => {
+            const pillsHTML = group.items.map(item => `<span class="project-tech-pill">${item}</span>`).join('');
+            techStackHTML += `
+                <div class="project-tech-group">
+                    <span class="project-tech-group-label">${group.category}</span>
+                    <div class="project-tech-pills">
+                        ${pillsHTML}
+                    </div>
+                </div>
+            `;
         });
-    });
 
-    function openSimulation(projectType) {
-        modalOverlay.classList.add('active');
-        simConsole.innerHTML = '';
-        if (simInterval) clearInterval(simInterval);
+        const featuresHTML = data.features.map(feat => `<li>${feat}</li>`).join('');
 
-        if (projectType === 'clause') {
-            modalTitle.innerText = "🤖 ClauseGuard AI Contract Analysis Log Stream";
-            runClauseSimulation();
-        } else if (projectType === 'accident') {
-            modalTitle.innerText = "⚡ Accident Detection IoT Telemetry Stream";
-            runAccidentSimulation();
-        } else if (projectType === 'coding') {
-            modalTitle.innerText = "💻 LeetCode & DSA Benchmark Suite";
-            runCodingSimulation();
+        let actionsHTML = `
+            <a href="${data.primaryLinkUrl}" target="_blank" rel="noopener" class="btn-modal-primary">
+                <i class="${data.primaryIcon}"></i> ${data.primaryLinkText}
+            </a>
+        `;
+        if (data.secondaryLinkUrl) {
+            actionsHTML += `
+                <a href="${data.secondaryLinkUrl}" target="_blank" rel="noopener" class="btn-modal-secondary">
+                    <i class="${data.secondaryIcon}"></i> ${data.secondaryLinkText}
+                </a>
+            `;
+        }
+        actionsHTML += `
+            <button type="button" class="btn-modal-secondary modal-close-btn" style="margin-left: auto;">
+                <i class="fa-solid fa-xmark"></i> Close
+            </button>
+        `;
+
+        modalDynamicBody.innerHTML = `
+            <div class="project-modal-header">
+                <span class="project-modal-badge"><i class="${data.badgeIcon}"></i> ${data.badgeText}</span>
+                <h3 class="project-modal-title">${data.title}</h3>
+                <p class="project-modal-subtitle">${data.subtitle}</p>
+            </div>
+
+            <div class="project-modal-divider"></div>
+
+            <div class="project-modal-section-title">
+                <i class="fa-solid fa-file-lines"></i> What This Project Does
+            </div>
+            <div class="project-modal-summary">
+                ${data.summary}
+            </div>
+
+            <div class="project-modal-section-title">
+                <i class="fa-solid fa-circle-check"></i> Key Capabilities & Outcomes
+            </div>
+            <ul class="project-modal-features">
+                ${featuresHTML}
+            </ul>
+
+            <div class="project-modal-section-title">
+                <i class="fa-solid fa-layer-group"></i> Complete Tech Stack & Architecture
+            </div>
+            <div class="project-modal-tech-groups">
+                ${techStackHTML}
+            </div>
+
+            <div class="project-modal-footer">
+                ${actionsHTML}
+            </div>
+        `;
+
+        if (projectModal) {
+            projectModal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+
+            const innerClose = modalDynamicBody.querySelector('.modal-close-btn');
+            if (innerClose) {
+                innerClose.addEventListener('click', closeProjectModal);
+            }
         }
     }
 
-    function runClauseSimulation() {
-        const logs = [
-            { type: 'info', text: '[INIT] Loading Ollama local server with LLaMA 3.2 model weights...' },
-            { type: 'info', text: '[PDF INGEST] Parsing sample NDA contract (18 pages, 4,200 words)...' },
-            { type: 'info', text: '[NLP PIPELINE] Tokenizing clause boundaries & computing embeddings...' },
-            { type: 'info', text: '[RAG VECTOR RETRIEVAL] Querying vector DB for indemnity & liability clauses...' },
-            { type: 'alert', text: '⚠️ [HIGH RISK CLAUSE DETECTED] Clause 14.3: Unlimited Indemnification Clause flagged (Risk Score: 88/100)' },
-            { type: 'info', text: '[DELTA ANALYSIS] Compared against Master Template v2.1 — 3 modifications identified.' },
-            { type: 'info', text: '[COMPLETE] Risk assessment report generated cleanly.' }
-        ];
-
-        let i = 0;
-        simInterval = setInterval(() => {
-            if (i < logs.length) {
-                const line = document.createElement('div');
-                line.className = `sim-line ${logs[i].type}`;
-                line.innerText = logs[i].text;
-                simConsole.appendChild(line);
-                simConsole.scrollTop = simConsole.scrollHeight;
-                i++;
-            } else {
-                clearInterval(simInterval);
-            }
-        }, 700);
+    function closeProjectModal() {
+        if (projectModal) {
+            projectModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
     }
 
-    function runAccidentSimulation() {
-        const logs = [
-            { type: 'info', text: '[SYSTEM INIT] MPU6050 Accelerometer initialized on I2C bus 0x68...' },
-            { type: 'info', text: '[GPS READY] NEO-6M fixed 12 satellites. Coordinates: 11.0168° N, 76.9558° E (Coimbatore)' },
-            { type: 'info', text: '[STATUS] Monitoring vehicle orientation & impact acceleration thresholds...' },
-            { type: 'alert', text: '⚠️ [EVENT TRIGGERED] Impact force detected > 4.2G threshold on X-axis!' },
-            { type: 'alert', text: '🚨 [CRASH CONFIRMED] Auto-alert sequence initiated...' },
-            { type: 'info', text: '[SMS DISPATCH] Encoded payload sent via GSM module SIM800L to Emergency Contact (+91-6369774454)' },
-            { type: 'info', text: '[LOCATION LINK] https://maps.google.com/?q=11.0168,76.9558' }
-        ];
-
-        let i = 0;
-        simInterval = setInterval(() => {
-            if (i < logs.length) {
-                const line = document.createElement('div');
-                line.className = `sim-line ${logs[i].type}`;
-                line.innerText = logs[i].text;
-                simConsole.appendChild(line);
-                simConsole.scrollTop = simConsole.scrollHeight;
-                i++;
-            } else {
-                clearInterval(simInterval);
-            }
-        }, 700);
-    }
-
-    function runCodingSimulation() {
-        const logs = [
-            { type: 'info', text: '[BENCHMARK] Running DSA Suite (LeetCode & GeeksforGeeks problems)...' },
-            { type: 'info', text: '[ARRAY & STRINGS] 150+ GFG Problems executed in 0.042s. All tests PASSED.' },
-            { type: 'info', text: '[HACKATHONS] Smart India Hackathon (SIH 2025) college selection verified.' },
-            { type: 'info', text: '[TEXPERIA 2026] SNS Institutions hackathon submission active.' }
-        ];
-
-        let i = 0;
-        simInterval = setInterval(() => {
-            if (i < logs.length) {
-                const line = document.createElement('div');
-                line.className = `sim-line ${logs[i].type}`;
-                line.innerText = logs[i].text;
-                simConsole.appendChild(line);
-                simConsole.scrollTop = simConsole.scrollHeight;
-                i++;
-            } else {
-                clearInterval(simInterval);
-            }
-        }, 750);
-    }
+    aboutProjectBtns.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const projectType = btn.getAttribute('data-project');
+            openProjectModal(projectType);
+        });
+    });
 
     if (modalClose) {
-        modalClose.addEventListener('click', () => {
-            modalOverlay.classList.remove('active');
-            if (simInterval) clearInterval(simInterval);
-        });
+        modalClose.addEventListener('click', closeProjectModal);
     }
 
-    if (modalOverlay) {
-        modalOverlay.addEventListener('click', (e) => {
-            if (e.target === modalOverlay) {
-                modalOverlay.classList.remove('active');
-                if (simInterval) clearInterval(simInterval);
+    if (projectModal) {
+        projectModal.addEventListener('click', (e) => {
+            if (e.target === projectModal) {
+                closeProjectModal();
             }
         });
     }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && projectModal && projectModal.classList.contains('active')) {
+            closeProjectModal();
+        }
+    });
 
     // ==========================================================================
     // 6. Custom Glowing Asteroid Cursor & Particle Trail Controller
