@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Plant Disease AI CNN Tomato Leaf Classification">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b141a"/>
+      <stop offset="55%" stop-color="#101826"/>
+      <stop offset="100%" stop-color="#09130f"/>
+    </linearGradient>
+    <radialGradient id="glowGreen" cx="35%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#22c55e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowOrange" cx="80%" cy="25%" r="45%">
+      <stop offset="0%" stop-color="#ff4d15" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#ff4d15" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bgGrad)"/>
+  <rect width="800" height="450" fill="url(#glowGreen)"/>
+  <rect width="800" height="450" fill="url(#glowOrange)"/>
+
+  <!-- Subtle Grid -->
+  <g stroke="#ffffff" stroke-opacity="0.04" stroke-width="1">
+    <line x1="0" y1="90" x2="800" y2="90"/>
+    <line x1="0" y1="180" x2="800" y2="180"/>
+    <line x1="0" y1="270" x2="800" y2="270"/>
+    <line x1="0" y1="360" x2="800" y2="360"/>
+    <line x1="160" y1="0" x2="160" y2="450"/>
+    <line x1="320" y1="0" x2="320" y2="450"/>
+    <line x1="480" y1="0" x2="480" y2="450"/>
+    <line x1="640" y1="0" x2="640" y2="450"/>
+  </g>
+
+  <!-- Stylized Leaf & Scan Frame -->
+  <g transform="translate(150, 95)">
+    <rect x="0" y="0" width="210" height="210" rx="18" fill="#0d151c" stroke="#22c55e" stroke-opacity="0.45" stroke-width="2"/>
+    <path d="M105 38 C148 58 168 102 152 146 C138 176 92 178 66 150 C42 122 52 68 105 38 Z" fill="#16a34a" fill-opacity="0.28" stroke="#4ade80" stroke-width="3"/>
+    <path d="M105 46 L105 168 M105 88 L134 74 M105 114 L138 102 M105 100 L76 86 M105 128 L74 116" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round"/>
+    <text x="105" y="242" text-anchor="middle" fill="#94a3b8" font-family="Fira Code, monospace" font-size="15">128x128 RGB Input</text>
+  </g>
+
+  <!-- Neural Network / Classification Output Panel -->
+  <g transform="translate(415, 95)">
+    <rect x="0" y="0" width="260" height="210" rx="18" fill="#0d151c" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.5"/>
+    <text x="22" y="38" fill="#f8fafc" font-family="Outfit, sans-serif" font-weight="700" font-size="18">CNN Classifier</text>
+    <text x="22" y="64" fill="#4ade80" font-family="Fira Code, monospace" font-size="14">Test Accuracy: 88.93%</text>
+
+    <rect x="22" y="88" width="216" height="26" rx="8" fill="#16a34a" fill-opacity="0.18" stroke="#4ade80" stroke-opacity="0.35"/>
+    <text x="34" y="106" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">Healthy</text>
+
+    <rect x="22" y="124" width="216" height="26" rx="8" fill="#ff4d15" fill-opacity="0.14" stroke="#ff6b3d" stroke-opacity="0.35"/>
+    <text x="34" y="142" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">Early Blight</text>
+
+    <rect x="22" y="160" width="216" height="26" rx="8" fill="#f59e0b" fill-opacity="0.14" stroke="#fbbf24" stroke-opacity="0.35"/>
+    <text x="34" y="178" fill="#e2e8f0" font-family="Inter, sans-serif" font-size="13" font-weight="600">Late Blight</text>
+  </g>
+</svg>

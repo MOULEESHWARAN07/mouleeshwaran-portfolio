@@ -2,7 +2,71 @@
    Mouleeshwaran B - Interactive Portfolio Controller
    ========================================================================== */
 
+// Centralized GitHub Repository URLs
+const REPO_URLS = {
+    clause: 'https://github.com/MOULEESHWARAN07/clauseguard',
+    plant: 'https://github.com/MOULEESHWARAN07/plant-disease-prediction',
+    accident: 'https://github.com/MOULEESHWARAN07/Accident-Detection-and-Alert-System-IoT'
+};
+
+// Demo Video URLs (YouTube). Leave youtubeUrl empty ('') to keep the Watch Demo button hidden.
+// To enable a demo button, set youtubeUrl to your YouTube link (e.g. 'https://www.youtube.com/watch?v=VIDEO_ID').
+const DEMO_VIDEOS = {
+    clause: {
+        title: 'ClauseGuard — Offline RAG Contract Analysis Demo',
+        youtubeUrl: ''
+    },
+    accident: {
+        title: 'Accident Detection & Emergency Alert System Demo',
+        youtubeUrl: ''
+    }
+};
+
+// Optional Screenshot / GIF Carousel Manifest.
+// Add image files inside /assets/screens/<project-name>/ and list each entry below
+// as { src: 'assets/screens/<project-name>/filename.png', alt: '...', caption: '...' }.
+// The carousel stays hidden while the array is empty.
+const PROJECT_SCREENS = {
+    clause: [],    // Folder: assets/screens/clauseguard/
+    plant: [],     // Folder: assets/screens/plant-disease-ai/
+    accident: [],  // Folder: assets/screens/accident-detection/
+    coding: []     // Folder: assets/screens/coding-achievements/
+};
+
+function extractYouTubeEmbedUrl(url) {
+    if (!url || typeof url !== 'string' || !url.trim()) return null;
+    try {
+        const parsed = new URL(url.trim());
+        let videoId = '';
+        if (parsed.hostname.includes('youtu.be')) {
+            videoId = parsed.pathname.slice(1);
+        } else if (parsed.searchParams.get('v')) {
+            videoId = parsed.searchParams.get('v');
+        } else if (parsed.pathname.includes('/embed/')) {
+            videoId = parsed.pathname.split('/embed/')[1];
+        }
+        return videoId ? `https://www.youtube-nocookie.com/embed/${videoId}?rel=0` : null;
+    } catch {
+        return null;
+    }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+    // Sync GitHub repository links on cards with REPO_URLS
+    document.querySelectorAll('a[data-repo-key]').forEach(anchor => {
+        const key = anchor.getAttribute('data-repo-key');
+        if (REPO_URLS[key]) {
+            anchor.setAttribute('href', REPO_URLS[key]);
+        }
+    });
+
+    // Show Watch Demo buttons only when a valid YouTube URL is configured
+    document.querySelectorAll('.btn-watch-demo[data-project]').forEach(btn => {
+        const key = btn.getAttribute('data-project');
+        const hasVideo = Boolean(extractYouTubeEmbedUrl(DEMO_VIDEOS[key]?.youtubeUrl));
+        btn.hidden = !hasVideo;
+    });
+
     // 1. Navbar Sticky & Scroll Background
     const navbar = document.querySelector('.navbar');
     window.addEventListener('scroll', () => {
@@ -17,33 +81,38 @@ document.addEventListener('DOMContentLoaded', () => {
     const mobileToggle = document.querySelector('.mobile-toggle');
     const navLinksContainer = document.querySelector('.nav-links');
 
-    if (mobileToggle) {
+    if (mobileToggle && navLinksContainer) {
         mobileToggle.addEventListener('click', () => {
-            if (navLinksContainer.style.display === 'flex') {
-                navLinksContainer.style.display = 'none';
-            } else {
-                navLinksContainer.style.display = 'flex';
-                navLinksContainer.style.flexDirection = 'column';
-                navLinksContainer.style.position = 'absolute';
-                navLinksContainer.style.top = '100%';
-                navLinksContainer.style.left = '0';
-                navLinksContainer.style.right = '0';
-                navLinksContainer.style.background = 'rgba(7, 8, 12, 0.95)';
-                navLinksContainer.style.padding = '1.5rem';
-                navLinksContainer.style.borderBottom = '1px solid rgba(255,255,255,0.1)';
-            }
+            const isOpen = navLinksContainer.classList.toggle('open');
+            mobileToggle.setAttribute('aria-expanded', String(isOpen));
+        });
+
+        navLinksContainer.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                navLinksContainer.classList.remove('open');
+                mobileToggle.setAttribute('aria-expanded', 'false');
+            });
         });
     }
 
-    // 3. Touch Screen / Mobile Click Support for 3D Flashcards
+    // 3. Visible "View details" / "Flip Back" Buttons + Touch Card Tap Support
     const flashcardWrappers = document.querySelectorAll('.flashcard-wrapper');
+
+    document.querySelectorAll('.btn-view-details').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const wrapper = btn.closest('.flashcard-wrapper');
+            if (wrapper) {
+                wrapper.classList.toggle('flipped');
+            }
+        });
+    });
+
     flashcardWrappers.forEach(wrapper => {
         wrapper.addEventListener('click', (e) => {
-            // Prevent flip if clicking a direct link or button inside card
             if (e.target.closest('a') || e.target.closest('button')) {
                 return;
             }
-            // Toggle flipped state for mobile/touch users
             wrapper.classList.toggle('flipped');
         });
     });
@@ -67,6 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         wrapper.style.transform = 'scale(1)';
                     }, 50);
                 } else {
+                    wrapper.classList.remove('flipped');
                     wrapper.style.opacity = '0';
                     wrapper.style.transform = 'scale(0.95)';
                     setTimeout(() => {
@@ -81,80 +151,174 @@ document.addEventListener('DOMContentLoaded', () => {
     const projectModal = document.getElementById('projectModal');
     const modalClose = document.getElementById('modalClose');
     const modalDynamicBody = document.getElementById('modalDynamicBody');
-    const aboutProjectBtns = document.querySelectorAll('.btn-about-project, .btn-demo-sim');
+    const aboutProjectBtns = document.querySelectorAll('.btn-about-project');
 
     const projectData = {
         clause: {
-            badgeIcon: "fa-solid fa-robot",
-            badgeText: "Full-Stack AI & RAG Pipeline",
+            badgeIcon: "fa-solid fa-shield-halved",
+            badgeText: "Runs Locally · Privacy-First",
             title: "ClauseGuard — AI Contract Analysis Tool",
-            subtitle: "Automated legal clause extraction, risk assessment, and document comparison powered by local offline LLMs.",
-            summary: "ClauseGuard is an end-to-end AI-powered legal contract analysis platform designed to accelerate contract review and minimize legal liabilities. It ingests complex multi-page PDF agreements, parses and tokenizes clause boundaries, and leverages a Retrieval-Augmented Generation (RAG) architecture with vector embeddings to allow users to interactively query contracts. Additionally, it performs automated delta comparisons between document versions to detect liability risks, uncapped indemnity clauses, and unfavorable alterations without requiring any external cloud API.",
+            subtitle: "Runs fully offline with Ollama + LLaMA 3.2, so sensitive contracts never leave the user's machine.",
+            summary: "ClauseGuard is an end-to-end AI-powered legal contract analysis platform designed to accelerate contract review and minimize legal liabilities. It ingests multi-page PDF agreements, parses and tokenizes clause boundaries, and leverages a Retrieval-Augmented Generation (RAG) architecture for interactive document Q&A. Runs fully offline with Ollama + LLaMA 3.2, so sensitive contracts never leave the user's machine, while performing automated delta comparisons between document versions.",
             features: [
-                "<strong>Automated Clause Extraction & Risk Scoring:</strong> Automatically parses long PDF contracts and scores clauses based on liability, indemnification, and termination risks.",
-                "<strong>100% Offline & Private LLM Inference:</strong> Runs on a local Ollama server running LLaMA 3.2, ensuring confidential legal contracts never leave the user's infrastructure.",
-                "<strong>Interactive Semantic Document Q&A:</strong> Employs semantic vector retrieval to provide precise answers and citations to natural language questions.",
-                "<strong>Contract Version Delta Analysis:</strong> Pinpoints added, removed, or modified clauses across contract iterations."
+                "<strong>Runs Locally · Privacy-First:</strong> Runs fully offline with Ollama + LLaMA 3.2, so sensitive contracts never leave the user's machine.",
+                "<strong>Automated Clause Extraction &amp; Risk Scoring:</strong> Parses multi-page PDF contracts and flags risky liability, indemnification, and termination clauses.",
+                "<strong>Interactive Semantic Document Q&amp;A:</strong> Employs RAG retrieval to deliver grounded answers with clause context.",
+                "<strong>Contract Version Delta Analysis:</strong> Highlights added, removed, or modified clauses across document revisions."
             ],
             techStack: [
-                { category: "AI & Models", items: ["Ollama", "LLaMA 3.2 (Local Offline)", "Sentence Transformers"] },
-                { category: "Architecture & Data", items: ["RAG Architecture", "Vector Embeddings", "ChromaDB / Vector Store"] },
-                { category: "Backend & Processing", items: ["Python", "PyPDF / PDFPlumber", "NLP Pipeline", "FastAPI / Flask"] }
+                { category: "AI &amp; Models", items: ["Ollama", "LLaMA 3.2 (Local Offline)"] },
+                { category: "Architecture &amp; Pipeline", items: ["RAG Architecture", "NLP Pipeline", "PDF Parsing"] },
+                { category: "Language", items: ["Python"] }
             ],
             primaryLinkText: "View Code on GitHub",
-            primaryLinkUrl: "https://github.com/MOULEESHWARAN07",
+            primaryLinkUrl: REPO_URLS.clause,
             primaryIcon: "fa-brands fa-github"
+        },
+        plant: {
+            badgeIcon: "fa-solid fa-leaf",
+            badgeText: "AI / ML · 88.93% Test Accuracy",
+            title: "Plant Disease Prediction (Plant Disease AI)",
+            subtitle: "AI-powered image classification system identifying tomato leaf conditions using a CNN.",
+            summary: "Plant Disease Prediction (Plant Disease AI) is an AI-powered image classification system built to demonstrate how Machine Learning and Deep Learning apply to agricultural image classification. Using a Convolutional Neural Network (CNN) in TensorFlow/Keras (128×128 RGB input), it classifies uploaded tomato leaf images into 3 classes — Healthy, Early Blight, or Late Blight — and returns the predicted class with a confidence score. Note: Performance may vary with image quality, lighting, leaf orientation, background, and similarity between disease classes.",
+            features: [
+                "<strong>How It Works:</strong> (1) Upload a clear tomato leaf image → (2) resized to 128×128 and converted to RGB → (3) trained CNN analyzes visual patterns → (4) displays predicted class and confidence score.",
+                "<strong>Dataset Split (3,600 Images):</strong> 2,519 training images, 539 validation images, and 542 testing images across 3 classes (Healthy, Early Blight, Late Blight).",
+                "<strong>Model Performance:</strong> Achieved <strong>88.93% test accuracy</strong> and best validation accuracy of approximately <strong>92.02%</strong>.",
+                "<strong>Important Note:</strong> Performance may vary with image quality, lighting, leaf orientation, background, and similarity between disease classes."
+            ],
+            techStack: [
+                { category: "Deep Learning &amp; Modeling", items: ["TensorFlow", "Keras", "CNN (128×128 RGB)", "Scikit-learn"] },
+                { category: "Application &amp; Data", items: ["Python", "Streamlit", "NumPy", "Pillow", "Matplotlib"] }
+            ],
+            primaryLinkText: "Open Live Streamlit App",
+            primaryLinkUrl: "https://plant-disease-prediction-c8kyo62bn2m3sfqzgwdjfu.streamlit.app/",
+            primaryIcon: "fa-solid fa-arrow-up-right-from-square",
+            secondaryLinkText: "View Code on GitHub",
+            secondaryLinkUrl: REPO_URLS.plant,
+            secondaryIcon: "fa-brands fa-github"
         },
         accident: {
             badgeIcon: "fa-solid fa-microchip",
-            badgeText: "IoT & Embedded Safety Systems",
-            title: "Accident Detection & Emergency Alert System",
+            badgeText: "IoT &amp; Embedded Safety Systems",
+            title: "Accident Detection &amp; Emergency Alert System",
             subtitle: "Real-time vehicular collision detection with automated GPS-tagged SMS dispatch.",
-            summary: "This IoT-based safety system provides instantaneous detection of vehicular accidents and dispatches critical emergency telemetry without requiring passenger intervention. An MPU-6050 accelerometer and gyroscope constantly track vehicle acceleration and tilt angles on a 3-axis plane. Upon detecting impact force exceeding safety thresholds (e.g., >4.0G collision or rollover), the system queries the NEO-6M GPS module for live geographic coordinates, packages the location into a Google Maps URL, and commands the SIM800L GSM module to send an immediate SMS alert to predefined emergency contacts and rescue teams.",
+            summary: "This IoT-based safety system provides real-time detection of vehicular collisions and dispatches emergency alerts without requiring passenger intervention. Using an Arduino Nano and accelerometer to detect sudden impact forces, the system queries a NEO-6M GPS module for coordinates and commands a GSM module to dispatch SMS alerts containing Google Maps links to emergency contacts.",
             features: [
-                "<strong>High-Precision Collision & Rollover Detection:</strong> Continuously samples 3-axis acceleration and gyroscope data to detect severe impacts within milliseconds.",
-                "<strong>Instantaneous GPS Pinpointing:</strong> Integrates the NEO-6M GPS module to lock 12+ satellites and capture precise real-time latitude & longitude.",
-                "<strong>Automated Cellular SMS Dispatch:</strong> Uses SIM800L GSM module with UART AT commands to send automated emergency SMS with live Google Maps links.",
-                "<strong>Driver SOS & False Alarm Override:</strong> Includes a manual emergency push-button and a 15-second grace countdown with buzzer to cancel alerts in minor bumps."
+                "<strong>Real-Time Impact Detection:</strong> Built with Arduino Nano and an accelerometer to detect sudden vehicle collision impacts.",
+                "<strong>GPS Coordinate Pinpointing:</strong> Integrated NEO-6M GPS module to capture precise vehicle coordinates at impact.",
+                "<strong>Automated Emergency SMS:</strong> Integrated GSM module to auto-dispatch SMS alerts with Google Maps coordinates to emergency contacts.",
+                "<strong>Manual SOS &amp; False Alarm Override:</strong> Included driver manual push-button SOS and false alarm cancellation toggle."
             ],
             techStack: [
-                { category: "Microcontroller", items: ["Arduino Nano", "ATmega328P"] },
-                { category: "Sensors & Modules", items: ["MPU-6050 (Accelerometer / Gyro)", "NEO-6M GPS Module", "SIM800L GSM Module", "Active Buzzer"] },
-                { category: "Communication & Protocols", items: ["Embedded C / C++", "I2C Protocol", "UART / Serial AT Commands", "Arduino IDE"] }
+                { category: "Microcontroller", items: ["Arduino Nano"] },
+                { category: "Sensors &amp; Modules", items: ["Accelerometer", "GPS (NEO-6M)", "GSM Module"] },
+                { category: "Firmware &amp; Tools", items: ["Embedded C / C++", "Arduino IDE"] }
             ],
             primaryLinkText: "View Code on GitHub",
-            primaryLinkUrl: "https://github.com/MOULEESHWARAN07",
+            primaryLinkUrl: REPO_URLS.accident,
             primaryIcon: "fa-brands fa-github"
         },
         coding: {
             badgeIcon: "fa-solid fa-trophy",
-            badgeText: "DSA & Hackathon Track Record",
-            title: "DSA Mastery, LeetCode Streaks & Hackathon Wins",
-            subtitle: "150+ solved algorithm challenges and national-level hackathon achievements.",
-            summary: "A rigorous track record in Data Structures & Algorithms, competitive coding, and rapid team hackathon prototyping. Solved over 150+ DSA problems across LeetCode and GeeksforGeeks with a focus on optimal time and space complexity in Python and Java. Selected at the college level for the Smart India Hackathon (SIH 2025) and participated in the TEXPERIA 2026 national-level hackathon at SNS Institutions, demonstrating strong problem-solving, rapid prototyping, and architectural execution under tight constraints.",
+            badgeText: "DSA &amp; Hackathon Track Record",
+            title: "DSA Mastery &amp; Hackathon Achievements",
+            subtitle: "200+ problems solved on LeetCode alongside national hackathon participation.",
+            summary: "Consistent problem-solving practice in Data Structures &amp; Algorithms paired with team-based hackathon prototyping. Solved 200+ problems on LeetCode using Python and Java, was a finalist at Yugam 2025 hosted by Kumaraguru College of Technology, Coimbatore, was selected at the college level for Smart India Hackathon (SIH 2025), and participated in the TEXPERIA (2026) national hackathon conducted by SNS Institutions.",
             features: [
-                "<strong>150+ DSA Problems Solved:</strong> Proven competency in Arrays, Strings, Two Pointers, Sliding Window, Searching, Sorting, Hashing, Recursion, and Binary Trees.",
-                "<strong>Smart India Hackathon (SIH 2025):</strong> Selected at the college level to represent the institution in national hackathon problem statements.",
-                "<strong>TEXPERIA 2026:</strong> Participated in national-level technical hackathon at SNS Institutions building practical tech solutions.",
-                "<strong>Clean Code & Algorithmic Optimization:</strong> Focus on writing modular, readable code targeting O(n) and O(n log n) runtime performance."
+                "<strong>200+ Problems Solved on LeetCode:</strong> Practiced Data Structures &amp; Algorithms across Arrays, Strings, Searching, and Sorting.",
+                "<strong>Yugam 2025:</strong> Finalist at Yugam 2025 hosted by Kumaraguru College of Technology, Coimbatore.",
+                "<strong>Smart India Hackathon (SIH 2025):</strong> Participated and selected at college level for SIH 2025.",
+                "<strong>TEXPERIA (2026):</strong> Participated in TEXPERIA (2026) national hackathon conducted by SNS Institutions."
             ],
             techStack: [
-                { category: "Programming Languages", items: ["Python", "Java", "C++"] },
-                { category: "Core Problem Domains", items: ["Arrays & Strings", "Binary Search", "Two Pointers", "Hashing", "Sorting Algorithms", "Recursion & Trees"] },
-                { category: "Platforms & Recognition", items: ["LeetCode", "GeeksforGeeks", "Smart India Hackathon (SIH)", "TEXPERIA (SNS)"] }
+                { category: "Languages", items: ["Python", "Java"] },
+                { category: "Core DSA Topics", items: ["Arrays &amp; Strings", "Searching &amp; Sorting"] },
+                { category: "Platforms &amp; Events", items: ["LeetCode", "Yugam 2025", "SIH 2025", "TEXPERIA 2026"] }
             ],
             primaryLinkText: "Open LeetCode Profile",
             primaryLinkUrl: "https://leetcode.com/u/MOULEESHWARAN_B/",
-            primaryIcon: "fa-solid fa-code",
-            secondaryLinkText: "View GitHub Profile",
-            secondaryLinkUrl: "https://github.com/MOULEESHWARAN07",
-            secondaryIcon: "fa-brands fa-github"
+            primaryIcon: "fa-solid fa-code"
         }
     };
+
+    let currentSlideIndex = 0;
+
+    function renderCarouselHTML(screenshots) {
+        // Stay hidden until images are added to PROJECT_SCREENS
+        if (!screenshots || screenshots.length === 0) return '';
+
+        const slidesHTML = screenshots.map((shot, idx) => `
+            <div class="carousel-slide ${idx === 0 ? 'active' : ''}" data-slide-index="${idx}">
+                <img src="${shot.src}" alt="${shot.alt}" loading="lazy">
+            </div>
+        `).join('');
+
+        const dotsHTML = screenshots.map((_, idx) => `
+            <button type="button" class="carousel-dot ${idx === 0 ? 'active' : ''}" data-dot-index="${idx}" aria-label="Go to screenshot ${idx + 1}"></button>
+        `).join('');
+
+        return `
+            <div class="project-modal-section-title">
+                <i class="fa-solid fa-images" aria-hidden="true"></i> Screenshots &amp; Demo Previews
+            </div>
+            <div class="project-carousel" data-total-slides="${screenshots.length}">
+                <div class="carousel-viewport">
+                    ${slidesHTML}
+                </div>
+                <div class="carousel-controls">
+                    <button type="button" class="carousel-btn carousel-prev" aria-label="Previous screenshot">
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <div class="carousel-meta">
+                        <span class="carousel-caption" id="carouselCaption">${screenshots[0].caption || ''}</span>
+                        <div class="carousel-dots">${dotsHTML}</div>
+                    </div>
+                    <button type="button" class="carousel-btn carousel-next" aria-label="Next screenshot">
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    function bindCarouselEvents(screenshots) {
+        if (!screenshots || screenshots.length === 0) return;
+        const carousel = modalDynamicBody.querySelector('.project-carousel');
+        if (!carousel) return;
+
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const dots = carousel.querySelectorAll('.carousel-dot');
+        const captionEl = carousel.querySelector('#carouselCaption');
+        const prevBtn = carousel.querySelector('.carousel-prev');
+        const nextBtn = carousel.querySelector('.carousel-next');
+
+        function goToSlide(index) {
+            currentSlideIndex = (index + screenshots.length) % screenshots.length;
+            slides.forEach((s, i) => s.classList.toggle('active', i === currentSlideIndex));
+            dots.forEach((d, i) => d.classList.toggle('active', i === currentSlideIndex));
+            if (captionEl) {
+                captionEl.innerHTML = screenshots[currentSlideIndex].caption || '';
+            }
+        }
+
+        if (prevBtn) prevBtn.addEventListener('click', () => goToSlide(currentSlideIndex - 1));
+        if (nextBtn) nextBtn.addEventListener('click', () => goToSlide(currentSlideIndex + 1));
+        dots.forEach(dot => {
+            dot.addEventListener('click', () => {
+                const idx = Number(dot.getAttribute('data-dot-index'));
+                goToSlide(idx);
+            });
+        });
+    }
 
     function openProjectModal(projectKey) {
         const data = projectData[projectKey];
         if (!data || !modalDynamicBody) return;
+        currentSlideIndex = 0;
+
+        const screenshots = PROJECT_SCREENS[projectKey] || [];
+        const hasVideoDemo = Boolean(extractYouTubeEmbedUrl(DEMO_VIDEOS[projectKey]?.youtubeUrl));
 
         let techStackHTML = '';
         data.techStack.forEach(group => {
@@ -170,50 +334,60 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const featuresHTML = data.features.map(feat => `<li>${feat}</li>`).join('');
+        const carouselHTML = renderCarouselHTML(screenshots);
 
         let actionsHTML = `
             <a href="${data.primaryLinkUrl}" target="_blank" rel="noopener" class="btn-modal-primary">
-                <i class="${data.primaryIcon}"></i> ${data.primaryLinkText}
+                <i class="${data.primaryIcon}" aria-hidden="true"></i> ${data.primaryLinkText}
             </a>
         `;
+        if (hasVideoDemo) {
+            actionsHTML += `
+                <button type="button" class="btn-modal-secondary modal-watch-demo-btn" data-project="${projectKey}">
+                    <i class="fa-solid fa-circle-play" aria-hidden="true"></i> Watch Demo
+                </button>
+            `;
+        }
         if (data.secondaryLinkUrl) {
             actionsHTML += `
                 <a href="${data.secondaryLinkUrl}" target="_blank" rel="noopener" class="btn-modal-secondary">
-                    <i class="${data.secondaryIcon}"></i> ${data.secondaryLinkText}
+                    <i class="${data.secondaryIcon}" aria-hidden="true"></i> ${data.secondaryLinkText}
                 </a>
             `;
         }
         actionsHTML += `
             <button type="button" class="btn-modal-secondary modal-close-btn" style="margin-left: auto;">
-                <i class="fa-solid fa-xmark"></i> Close
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i> Close
             </button>
         `;
 
         modalDynamicBody.innerHTML = `
             <div class="project-modal-header">
-                <span class="project-modal-badge"><i class="${data.badgeIcon}"></i> ${data.badgeText}</span>
-                <h3 class="project-modal-title">${data.title}</h3>
+                <span class="project-modal-badge"><i class="${data.badgeIcon}" aria-hidden="true"></i> ${data.badgeText}</span>
+                <h3 class="project-modal-title" id="projectModalTitle">${data.title}</h3>
                 <p class="project-modal-subtitle">${data.subtitle}</p>
             </div>
 
             <div class="project-modal-divider"></div>
 
+            ${carouselHTML}
+
             <div class="project-modal-section-title">
-                <i class="fa-solid fa-file-lines"></i> What This Project Does
+                <i class="fa-solid fa-file-lines" aria-hidden="true"></i> What This Project Does
             </div>
             <div class="project-modal-summary">
                 ${data.summary}
             </div>
 
             <div class="project-modal-section-title">
-                <i class="fa-solid fa-circle-check"></i> Key Capabilities & Outcomes
+                <i class="fa-solid fa-circle-check" aria-hidden="true"></i> Key Details &amp; Outcomes
             </div>
             <ul class="project-modal-features">
                 ${featuresHTML}
             </ul>
 
             <div class="project-modal-section-title">
-                <i class="fa-solid fa-layer-group"></i> Complete Tech Stack & Architecture
+                <i class="fa-solid fa-layer-group" aria-hidden="true"></i> Complete Tech Stack &amp; Architecture
             </div>
             <div class="project-modal-tech-groups">
                 ${techStackHTML}
@@ -224,6 +398,8 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
 
+        bindCarouselEvents(screenshots);
+
         if (projectModal) {
             projectModal.classList.add('active');
             document.body.style.overflow = 'hidden';
@@ -231,6 +407,13 @@ document.addEventListener('DOMContentLoaded', () => {
             const innerClose = modalDynamicBody.querySelector('.modal-close-btn');
             if (innerClose) {
                 innerClose.addEventListener('click', closeProjectModal);
+            }
+            const modalDemoBtn = modalDynamicBody.querySelector('.modal-watch-demo-btn');
+            if (modalDemoBtn) {
+                modalDemoBtn.addEventListener('click', () => {
+                    closeProjectModal();
+                    openVideoModal(projectKey);
+                });
             }
         }
     }
@@ -262,93 +445,149 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && projectModal && projectModal.classList.contains('active')) {
-            closeProjectModal();
+    // 6. Reusable Lightweight Video Demo Modal (YouTube Embed)
+    const videoModal = document.getElementById('videoModal');
+    const videoModalClose = document.getElementById('videoModalClose');
+    const videoModalBody = document.getElementById('videoModalBody');
+
+    function openVideoModal(projectKey) {
+        const videoConfig = DEMO_VIDEOS[projectKey];
+        const embedUrl = extractYouTubeEmbedUrl(videoConfig?.youtubeUrl);
+        if (!videoConfig || !embedUrl || !videoModalBody || !videoModal) return;
+
+        videoModalBody.innerHTML = `
+            <h3 class="project-modal-title" id="videoModalTitle" style="padding-right: 2.5rem;">${videoConfig.title}</h3>
+            <div class="video-wrapper">
+                <iframe src="${embedUrl}" title="${videoConfig.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+        `;
+
+        videoModal.classList.add('active');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeVideoModal() {
+        if (videoModal) {
+            videoModal.classList.remove('active');
+            document.body.style.overflow = '';
+            if (videoModalBody) {
+                videoModalBody.innerHTML = '';
+            }
         }
+    }
+
+    document.querySelectorAll('.btn-watch-demo').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const projectKey = btn.getAttribute('data-project');
+            openVideoModal(projectKey);
+        });
     });
 
-    // ==========================================================================
-    // 6. Custom Glowing Asteroid Cursor & Particle Trail Controller
-    // ==========================================================================
-    const cursor = document.getElementById('asteroidCursor');
-    const follower = document.getElementById('asteroidFollower');
-    const particleContainer = document.getElementById('asteroidParticleContainer');
+    if (videoModalClose) {
+        videoModalClose.addEventListener('click', closeVideoModal);
+    }
 
-    if (cursor && follower) {
-        let mouseX = window.innerWidth / 2;
-        let mouseY = window.innerHeight / 2;
-        let followerX = mouseX;
-        let followerY = mouseY;
-        let lastParticleTime = 0;
-
-        window.addEventListener('mousemove', (e) => {
-            mouseX = e.clientX;
-            mouseY = e.clientY;
-
-            // Update primary cursor position instantly
-            cursor.style.left = `${mouseX}px`;
-            cursor.style.top = `${mouseY}px`;
-
-            // Spawn asteroid tail particles (throttled ~30ms)
-            const now = Date.now();
-            if (now - lastParticleTime > 30) {
-                spawnAsteroidParticle(mouseX, mouseY);
-                lastParticleTime = now;
-            }
-        });
-
-        // Smooth Physics Lerp for Follower Aura
-        function animateFollower() {
-            followerX += (mouseX - followerX) * 0.15;
-            followerY += (mouseY - followerY) * 0.15;
-
-            follower.style.left = `${followerX}px`;
-            follower.style.top = `${followerY}px`;
-
-            requestAnimationFrame(animateFollower);
-        }
-        animateFollower();
-
-        function spawnAsteroidParticle(x, y) {
-            if (!particleContainer) return;
-            const particle = document.createElement('div');
-            particle.className = 'asteroid-particle';
-            
-            // Random size variation between 4px and 10px
-            const size = Math.random() * 6 + 4;
-            particle.style.width = `${size}px`;
-            particle.style.height = `${size}px`;
-
-            // Slight offset calculation
-            const offsetX = (Math.random() - 0.5) * 12;
-            const offsetY = (Math.random() - 0.5) * 12;
-            particle.style.left = `${x + offsetX}px`;
-            particle.style.top = `${y + offsetY}px`;
-
-            particleContainer.appendChild(particle);
-
-            setTimeout(() => {
-                particle.remove();
-            }, 500);
-        }
-
-        // Expand Asteroid Glow when cursor is placed over responsive/interactive elements
-        const interactiveSelector = 'a, button, .flashcard-wrapper, .tool-logo-card, .skill-pill, .about-card, .cert-card, .hero-badge-item';
-        
-        document.body.addEventListener('mouseover', (e) => {
-            if (e.target.closest(interactiveSelector)) {
-                cursor.classList.add('active-hover');
-                follower.classList.add('active-hover');
-            }
-        });
-
-        document.body.addEventListener('mouseout', (e) => {
-            if (e.target.closest(interactiveSelector)) {
-                cursor.classList.remove('active-hover');
-                follower.classList.remove('active-hover');
+    if (videoModal) {
+        videoModal.addEventListener('click', (e) => {
+            if (e.target === videoModal) {
+                closeVideoModal();
             }
         });
     }
-});
 
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (projectModal && projectModal.classList.contains('active')) {
+                closeProjectModal();
+            }
+            if (videoModal && videoModal.classList.contains('active')) {
+                closeVideoModal();
+            }
+        }
+    });
+
+    // 7. Sparkling Starfield Background Canvas
+    const starCanvas = document.getElementById('starfieldCanvas');
+    if (starCanvas) {
+        const ctx = starCanvas.getContext('2d');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let width = 0;
+        let height = 0;
+        let stars = [];
+
+        function createStars() {
+            const count = Math.min(95, Math.max(45, Math.floor((width * height) / 18000)));
+            stars = Array.from({ length: count }, () => {
+                const isAccent = Math.random() < 0.14;
+                const isSparkle = Math.random() < 0.22;
+                return {
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    radius: isSparkle ? Math.random() * 1.1 + 1.0 : Math.random() * 1.0 + 0.4,
+                    baseAlpha: Math.random() * 0.4 + 0.18,
+                    twinkleAmp: Math.random() * 0.35 + 0.15,
+                    speed: Math.random() * 0.0022 + 0.0008,
+                    phase: Math.random() * Math.PI * 2,
+                    color: isAccent ? '255, 130, 82' : '226, 232, 240',
+                    isSparkle
+                };
+            });
+        }
+
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            starCanvas.width = Math.floor(width * dpr);
+            starCanvas.height = Math.floor(height * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            createStars();
+        }
+
+        function drawStars(time) {
+            ctx.clearRect(0, 0, width, height);
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                const wave = prefersReducedMotion ? 0 : Math.sin(time * s.speed + s.phase);
+                const alpha = Math.min(0.95, Math.max(0.08, s.baseAlpha + wave * s.twinkleAmp));
+
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(${s.color}, ${alpha.toFixed(3)})`;
+                ctx.fill();
+
+                if (s.isSparkle && alpha > 0.42) {
+                    const arm = s.radius * 3.2;
+                    ctx.strokeStyle = `rgba(${s.color}, ${(alpha * 0.65).toFixed(3)})`;
+                    ctx.lineWidth = 0.7;
+                    ctx.beginPath();
+                    ctx.moveTo(s.x - arm, s.y);
+                    ctx.lineTo(s.x + arm, s.y);
+                    ctx.moveTo(s.x, s.y - arm);
+                    ctx.lineTo(s.x, s.y + arm);
+                    ctx.stroke();
+                }
+            }
+            if (!prefersReducedMotion) {
+                requestAnimationFrame(drawStars);
+            }
+        }
+
+        resizeCanvas();
+        if (prefersReducedMotion) {
+            drawStars(0);
+        } else {
+            requestAnimationFrame(drawStars);
+        }
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => {
+                resizeCanvas();
+                if (prefersReducedMotion) drawStars(0);
+            }, 150);
+        });
+    }
+});
